@@ -1,93 +1,23 @@
-# Noxa Corp: Sonic-Sift V1.0 🌪️
-**Filterless Acoustic Agglomeration-Based Ultrasonic Air Purification Reactor**
+# Sonic-Sift: Analytical Feasibility, 2D Axisymmetric Acoustic Modeling, and Embedded Controller Bench Verification of an Ultrasonic Aerosol Pre-Separator
 
-**Status:** R&D Phase / Minimum Viable Product (MVP) Development  
-**Lead Architect:** Alp Arslan Sayin | Noxa Corp (Nucleus Of Xperimental Applications)
+**Published:** December 2, 2026 | **Version:** v3.3 | **Technical note** · `Open`
 
-## 📑 Abstract
-Sonic-Sift is a proprietary, experimental system architecture designed to fundamentally disrupt traditional HEPA-based air filtration. Instead of forcing air through a physical mesh that eventually clogs, Sonic-Sift utilizes high-frequency acoustic standing waves, fluid dynamics, and the principle of inertia to physically separate and isolate airborne micro-particles (PM2.5, PM10). 
+## Authors/Creators
 
-The system creates an "acoustic storm" that forces sub-micron particles to collide and agglomerate at the speed of sound. Once heavy, these clusters are separated from the clean air stream via sharp aerodynamic bypass routes. The entire reactor is dynamically calibrated and managed by an ESP32-S3 neural node.
+- Sayın, Alp Arslan (Project leader)¹
 
----
+## Description
 
-## ⚙️ Hardware Bill of Materials (BOM)
-To achieve industrial-grade acoustic pressure and precise environmental monitoring, the system integrates the following core hardware components:
+This repository archives the open-source numerical solver, tabular PDE audit summary, 300 DPI spatial acoustic field maps, embedded ESP32-S3 firmware, and benchtop controller tracking dataset accompanying the manuscript *"Sonic-Sift: Analytical Feasibility, 2D Axisymmetric Acoustic Modeling, and Embedded Controller Bench Verification of an Ultrasonic Aerosol Pre-Separator"* (Author: Alp Arslan Sayın, Atatürk University / Noxa Corp., ORCID: [0009-0007-4610-0727](https://orcid.org/0009-0007-4610-0727)).
 
-| Component Category | Part / Specification | Function within Reactor |
-| :--- | :--- | :--- |
-| **Main Processing Unit** | ESP32-S3 (N16R8) Dual-Core | System brain, real-time wave calibration, and UI management. |
-| **Acoustic Array** | 10x 40KHz Ultrasonic Piezos | Generates the high-pressure acoustic standing waves. |
-| **Particulate Sensor** | SDS011 Laser Dust Sensor | High-precision laser scattering to detect PM2.5 and PM10 levels. |
-| **Environmental Sensor** | BME280 | Reads ambient Temperature and Humidity for Speed of Sound ($c$) calibration. |
-| **Power Distribution** | LM2596 & XL6009 DC-DC | Steps down/up the 12V 5A main input to strictly regulated voltages. |
-| **Signal Amplification** | TC4427 MOSFET Driver | Amplifies the ESP32's PWM signals to safely drive the 10-piezo array. |
-| **Airflow Mechanics** | 2x 5015 Blower Fans (Snail) | Pulls the purified air through the aerodynamic bypass slots. |
-| **Human-Machine Interface**| 1.28" Round LCD + EC11 Rotary | Displays real-time reactor telemetry; Rotary allows menu navigation. |
+### Scope & Key Contents
 
----
+Sonic-Sift is modeled as a non-consumable 40 kHz ultrasonic agglomeration and inertial slit-impaction pre-conditioning stage for warm, high-concentration industrial particulate streams (C_m ~ 1–5 g/m³, <= 45 °C), positioned upstream of conventional cyclones, pulse-jet baghouses, electrostatic precipitators, or polishing HEPA media rather than as a standalone ambient indoor air purifier.
 
-## 🏗️ System Architecture (Physical Layers)
+- **2D Axisymmetric Helmholtz PDE Modeling (`sonic_sift_helmholtz_v3.py`, `helmholtz_v3_summary.csv`, & 300 DPI Maps `sonic_sift_helmholtz_2d_v3.png` / `sonic_sift_spl_contour_v3.png`):** Sparse finite-difference cylindrical Helmholtz solver (D = 100 mm, L = 180 mm) evaluated across four mesh resolutions (h = 1.00, 0.50, 0.35, and 0.25 mm; up to 144,921 nodes / 34.55 PPW), tracking multimode cavity resonance from 39.575 kHz (h = 0.50 mm, 142.08 dB) through 39.655 kHz (h = 0.35 mm, 140.83 dB, SPL_max = 159.77 dB, P_ac = 0.239 W) to 39.735 kHz (h = 0.25 mm, 141.73 dB, P_ac = 0.291 W, Delta f_disp = -54.8 Hz; continuum estimate 39.8–39.9 kHz +/- 50 Hz) under hypothetical v_0 = 0.45 m/s drive. Direct 2D PDE sensitivity audits show that increasing wall/reflector impedance to bulk polycarbonate (zeta = 6,000) shifts SPL_avg by only +1.61 dB (confirming open-port radiation dominance within the 2D surrogate's 47x oversized exhaust band), whereas 5.0 g/m³ particulate viscous damping (alpha_part = 0.41 Np/m; alpha_tot = 0.56 Np/m) reduces SPL_avg by 2.46–2.93 dB and lowers U_g,rms by 24.5% (0.53 -> 0.40 m/s).
 
-The device features a highly specialized, 3-stage vertical cylindrical structure:
+- **Embedded Controller Loopback Bench Verification (`bench_frequency_tracking_log.csv` & `ESP32-S3_firmware.ino`):** Dual-core ESP32-S3 firmware (Core 0: BME280 telemetry and UI; Core 1: 40 MHz MCPWM frequency synthesis and 500 ms PCNT hardware loopback counter) and the N = 118 thermal-pulse bench dataset (18.64–49.06 °C, 10.21–68.32% RH, c = 342.930–360.584 m/s), confirming automated integer mode-hopping (n = 42 -> 41 -> 40) within 39.51–40.49 kHz (+/-20 Hz MCPWM quantization step) at 14–29 us observed Core 1 update latency (1–3 us idle). Open-air 12.20 V TC4427 bench current measurements across two 16 mm piezos (0.00–0.01 A on a 10 A multimeter range; <= 0.61 W nominal / <= 0.92 W quantization ceiling extrapolated to 10 elements, dominated by capacitive switching draw) establish the electro-acoustic scaling required before dust-tunnel testing.
 
-1.  **Top Crown Module (The Brain & Emitter):** A 140mm diameter command tower that houses the ESP32-S3, BME280, and the SDS011 laser sensor. A 40mm main air intake shaft runs through the absolute center. Exactly 10 units of 40KHz Ultrasonic Transmitters are symmetrically arrayed in a tight ring around this shaft, secured by 1.5mm custom retaining hooks, firing sound waves straight down into the reactor.
-2.  **Middle Hall (Acoustic Reaction Chamber):** A 100mm diameter transparent acrylic/polycarbonate tube. This is the isolated reaction tunnel where the orthokinetic effect takes place.
-3.  **Bottom Module (Reflection & Exhaust Bypass):** The foundational base of the system. It features a **35-degree passive conical funnel (reflector)** perfectly aligned to bounce the descending ultrasonic waves back upwards to create standing waves. Beneath the acoustic zone, two 5015 Blower Fans exhaust the clean air, while the heavy dust falls straight down into a removable electronic maintenance floor and collection bin.
+- **Analytical Aerosol & Hydraulic Feasibility Audit:** Two-decade parametric sweep of assumed coagulation kernels across K_eff in [10^-12, 10^-10] m³/s for fractal aggregates (D_f = 2.2, mean residence time 1.85 s, Q = 0.764 L/s, U_slot = 7.64 m/s), spanning 3.8% (orthokinetic baseline) to 90.3% (upper-bound wake assumption) modeled PM2.5 surrogate slit capture in 5.0 g/m³ streams (vs. +1.45% aggregate-number / +0.39% aerodynamic diameter growth in 500 ug/m³ severe urban haze) and bracketed clean-vane hydraulic pressure drops (12.5 Pa idealized turning plus 0.17 Pa upstream chamber loss; 65.2–98.5 Pa including sharp slit contraction and unrecovered exit kinetic losses).
 
----
-
-## 💻 Software Architecture (Asymmetric Dual-Core Processing)
-Generating a flawless, uninterrupted 40KHz PWM signal while simultaneously parsing laser sensor data and rendering UI graphics requires strict hardware-level multitasking. Sonic-Sift utilizes FreeRTOS to divide operations asymmetrically across the ESP32-S3's dual cores:
-
-* **Core 0 (Environmental & UI Node):** Handles the I2C communications for the BME280, serial UART polling for the SDS011, and SPI rendering for the 1.28" LCD screen.
-* **Core 1 (Acoustic Engine):** Exclusively dedicated to generating the 40KHz high-resolution hardware timer (PWM) signal. It runs without OS interruption to prevent acoustic jitter and phase shifts in the standing waves.
-
----
-
-## 🧮 Physics & Core Equations
-
-The reactor's operation is governed by three primary physical phenomena:
-
-### 1. Dynamic Acoustic Standing Waves
-The 40KHz sound waves emitted downwards hit the 35-degree passive conical reflector and bounce back. To ensure particle entrapment, **Standing Waves** must be formed and maintained despite environmental changes.
-
-The ambient temperature ($T$, in Celsius) is polled via the BME280 to dynamically calculate the true speed of sound ($c$):
-$$c \approx 331.3 \sqrt{1 + \frac{T}{273.15}}$$
-
-Based on this real-time variable, the ESP32-S3 calculates the required wavelength ($\lambda$) to maintain resonance:
-$$\lambda = \frac{c}{f}$$
-*(Where $f = 40,000 \text{ Hz}$).* Suspended particles are forced by acoustic radiation pressure to gather at the nodes (points of zero pressure). For perfect resonance, the acoustic path length ($L$) matches:
-$$L = n \frac{\lambda}{2}$$
-
-### 2. Acoustic Agglomeration (Orthokinetic Effect)
-Micro-particles suspended in the chamber gain immense kinetic energy. Because particles of different masses vibrate with varying amplitudes in the sound field, they collide and fuse (agglomerate).
-
-The entrainment coefficient ($\mu_p$), representing the ratio of particle vibration velocity to gas vibration velocity, is:
-$$\mu_p = \frac{1}{\sqrt{1 + (\omega \tau)^2}}$$
-*(Where $\omega$ is the angular frequency and $\tau$ is the particle relaxation time).* As $\mu_p$ shifts, collisions exponentially increase the mass of the dust clusters.
-
-### 3. Inertial Separation (Impaction)
-As the agglomerated dust clusters travel downwards, the airflow is abruptly forced to make a sharp 90-degree turn into the exhaust bypass slots.
-
-The probability of particles separating from the airflow and dropping into the collection bin is governed by the Stokes Number ($Stk$):
-$$Stk = \frac{\rho_p d_p^2 U}{18 \mu L_c}$$
-Clusters with $Stk \gg 1$ possess too much inertia to negotiate the sharp aerodynamic turn, shooting straight down into the dead zone while clean air escapes sideways.
-
----
-
-## 🌬️ Fluid Dynamics & Aerodynamic Chassis Design
-
-The physical 3D casing is strictly modeled to eliminate internal air resistance, turbulence, and back-pressure.
-
-### Coanda Effect Intake (Parabolic Funnel)
-The top outer surface features a curved, inward-sloping **parabolic funnel** (wormhole geometry). 
-* **Purpose:** To direct dirty ambient air straight into the 40mm central shaft while actively preventing Boundary Layer Separation. It accelerates the ambient air into the intake via the Venturi effect, reducing the load on the exhaust fans.
-
-### NACA Airfoil Exhaust Bypass
-Ensuring the clean air exits the acoustic storm without creating vortices is critical for system efficiency.
-* **Design:** The 50x15mm exhaust slots leading from the lower chassis to the Snail Fans utilize a teardrop-shaped **NACA Airfoil** internal geometry.
-* **Purpose:** As the air mass negotiates the 90-degree turn, the Drag Coefficient ($C_d$) is minimized, completely neutralizing the aerodynamic back-pressure on the 5015 blowers.
-
-***
-**Developed by Noxa Corp - Push The Boundaries.**
+> **Note on Experimental Scope:** This release covers 2D numerical PDE modeling, analytical aerosol/hydraulic feasibility auditing, and electronic/controller benchtop verification. Calibrated 1/4" ultrasonic microphone cavity mapping, full 3D non-axisymmetric FEM/CFD-DEM simulations, and controlled dust-tunnel OPC/cascade-impactor trials are not included in this release and remain planned for subsequent experimental phases.
